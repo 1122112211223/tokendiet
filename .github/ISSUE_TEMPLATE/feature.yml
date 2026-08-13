@@ -1,0 +1,19 @@
+name: Feature request
+description: Propose an improvement with measurable impact
+title: "[Feature]: "
+labels: [enhancement]
+body:
+  - type: textarea
+    attributes:
+      label: Problem
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Proposed solution
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: How should we measure success?
+      description: Include expected token reduction and task-critical recall where possible.

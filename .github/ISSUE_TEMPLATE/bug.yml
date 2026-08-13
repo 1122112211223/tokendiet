@@ -1,0 +1,22 @@
+name: Bug report
+description: Report incorrect selection, crashes, or unsafe output
+title: "[Bug]: "
+labels: [bug]
+body:
+  - type: textarea
+    attributes:
+      label: What happened?
+      description: Do not include private source code or credentials.
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Reproduction
+      description: Include the sanitized command and minimal fixture.
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: TokenDiet and Node versions
+    validations:
+      required: true
