@@ -1,7 +1,7 @@
 # Project-scoped MCP configuration. Codex loads this only after the project is trusted.
 [mcp_servers.tokendiet]
 command = "npx"
-args = ["--yes", "--package", "tokendiet-ai@0.2.0", "tokendiet-mcp"]
+args = ["--yes", "--package", "tokendiet-ai@0.2.1", "tokendiet-mcp"]
 startup_timeout_sec = 20
 tool_timeout_sec = 90
 enabled = true

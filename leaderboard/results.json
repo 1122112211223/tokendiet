@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-08-13T10:40:08.395Z",
+  "generatedAt": "2026-08-13T11:43:56.522Z",
   "engine": {
     "package": "tokendiet-ai",
-    "version": "0.2.0",
+    "version": "0.2.1",
     "node": "v24.18.0"
   },
   "tokenEstimator": "tokendiet-model-independent-v1",

@@ -27,7 +27,9 @@ interface ParsedMessage {
 }
 
 const PROTOCOL_VERSION = "2024-11-05";
-const SERVER_VERSION = "0.2.0";
+const packageManifest = JSON.parse(await fs.readFile(new URL("../package.json", import.meta.url), "utf8")) as { version?: unknown };
+if (typeof packageManifest.version !== "string") throw new Error("Package version is unavailable");
+const SERVER_VERSION = packageManifest.version;
 const exec = promisify(execFile);
 
 async function connectedProject(): Promise<string> {

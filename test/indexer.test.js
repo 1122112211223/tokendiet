@@ -4,6 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 import { indexRepository, scoreIndexedFile } from "../dist/indexer.js";
+import { recordRead } from "../dist/tracker.js";
 
 test("reuses unchanged files and only reindexes changes", async () => {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), "tokendiet-index-"));
@@ -39,4 +40,17 @@ test("refuses a .tokendiet state directory that is a symbolic link", async () =>
   await fs.symlink(outside, path.join(root, ".tokendiet"));
   await assert.rejects(indexRepository(root), /real directory/);
   await assert.rejects(fs.access(path.join(outside, "index-v2.json")));
+});
+
+test("initializes shared state safely across concurrent index and trace writers", async () => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), "tokendiet-concurrent-state-"));
+  await fs.writeFile(path.join(root, "source.ts"), "export const source = true;");
+  const operations = Array.from({ length: 12 }, (_, index) => index % 2 === 0
+    ? indexRepository(root, { force: true })
+    : recordRead(root, { session: `session-${index}`, agent: "cli", path: "source.ts" }));
+  await Promise.all(operations);
+  const state = await fs.lstat(path.join(root, ".tokendiet"));
+  assert.equal(state.isDirectory(), true);
+  const serialized = await fs.readFile(path.join(root, ".tokendiet", "index-v2.json"), "utf8");
+  assert.doesNotThrow(() => JSON.parse(serialized));
 });
