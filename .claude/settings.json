@@ -1,0 +1,40 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear|compact|fork",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "npx --yes --package tokendiet-ai@0.2.0 tokendiet-hook",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "npx --yes --package tokendiet-ai@0.2.0 tokendiet-hook",
+            "timeout": 20
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "^(Bash|Read|Grep|Glob|NotebookRead|mcp__.*__(read|open|get).*)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "npx --yes --package tokendiet-ai@0.2.0 tokendiet-hook",
+            "async": true,
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

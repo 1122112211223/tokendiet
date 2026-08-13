@@ -1,0 +1,42 @@
+[
+  {
+    "repository": "sindresorhus/p-limit",
+    "url": "https://github.com/sindresorhus/p-limit.git",
+    "commit": "df476048d023ff868cd45b35ee47f5fb0ca2b25a",
+    "language": "JavaScript",
+    "task": "change concurrency queue scheduling",
+    "budget": 1200,
+    "requiredFiles": ["index.js", "test.js"],
+    "requiredAnchors": { "index.js": ["resumeNext", "enqueue"], "test.js": ["limitedFunction"] }
+  },
+  {
+    "repository": "pallets/click",
+    "url": "https://github.com/pallets/click.git",
+    "commit": "9c4dfdaebe0e6b2aabc566eb81f6f10eb5cd6ea1",
+    "language": "Python",
+    "task": "option decorator confirmation prompt",
+    "budget": 1600,
+    "requiredFiles": ["src/click/decorators.py"],
+    "requiredAnchors": { "src/click/decorators.py": ["confirmation_option"] }
+  },
+  {
+    "repository": "tidwall/gjson",
+    "url": "https://github.com/tidwall/gjson.git",
+    "commit": "7d8b3821e9d2acf35e8a226b63fcf801078e9b96",
+    "language": "Go",
+    "task": "parse array path query",
+    "budget": 1600,
+    "requiredFiles": ["gjson.go", "gjson_test.go"],
+    "requiredAnchors": { "gjson.go": ["parseArrayPath"], "gjson_test.go": ["TestParseQuery"] }
+  },
+  {
+    "repository": "dtolnay/anyhow",
+    "url": "https://github.com/dtolnay/anyhow.git",
+    "commit": "bf3ed9149f4334c984c1ad252b534107b307078c",
+    "language": "Rust",
+    "task": "error context backtrace capture",
+    "budget": 1600,
+    "requiredFiles": ["src/context.rs", "src/error.rs"],
+    "requiredAnchors": { "src/context.rs": ["ext_context"], "src/error.rs": ["context_backtrace"] }
+  }
+]

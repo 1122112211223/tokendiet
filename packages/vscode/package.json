@@ -1,0 +1,88 @@
+{
+  "name": "tokendiet-vscode",
+  "private": true,
+  "displayName": "TokenDiet",
+  "description": "Make Codex and Claude Code read less by building task-focused context packs.",
+  "version": "0.2.0",
+  "publisher": "tokendiet",
+  "license": "MIT",
+  "homepage": "https://github.com/1122112211223/tokendiet#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/1122112211223/tokendiet.git",
+    "directory": "packages/vscode"
+  },
+  "bugs": {
+    "url": "https://github.com/1122112211223/tokendiet/issues"
+  },
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Other",
+    "Programming Languages"
+  ],
+  "keywords": [
+    "codex",
+    "claude-code",
+    "tokens",
+    "context",
+    "ai-agents"
+  ],
+  "main": "./dist/extension.js",
+  "extensionKind": [
+    "workspace"
+  ],
+  "activationEvents": [
+    "onCommand:tokendiet.scanCurrentWorkspace",
+    "onCommand:tokendiet.packContext",
+    "onCommand:tokendiet.showSavings"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "tokendiet.scanCurrentWorkspace",
+        "title": "Scan Current Workspace",
+        "category": "TokenDiet"
+      },
+      {
+        "command": "tokendiet.packContext",
+        "title": "Pack Context",
+        "category": "TokenDiet"
+      },
+      {
+        "command": "tokendiet.showSavings",
+        "title": "Show Savings",
+        "category": "TokenDiet"
+      }
+    ],
+    "configuration": {
+      "title": "TokenDiet",
+      "properties": {
+        "tokendiet.tokenBudget": {
+          "type": "integer",
+          "default": 8000,
+          "minimum": 100,
+          "description": "Default estimated-token budget offered by Scan and Pack commands."
+        },
+        "tokendiet.npxPackage": {
+          "type": "string",
+          "default": "tokendiet-ai",
+          "description": "npm package passed to npx when no workspace-local or development CLI is available."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p tsconfig.json",
+    "watch": "tsc -w -p tsconfig.json",
+    "test": "npm run compile && node --test test/*.test.mjs",
+    "check": "npm run test"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/vscode": "^1.90.0",
+    "typescript": "^5.7.0"
+  }
+}

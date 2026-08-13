@@ -1,5 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
+import { indexRepository, scoreIndexedFile, type IndexStats } from "./indexer.js";
+import { selectRelevantSymbols, type SymbolInfo } from "./symbols.js";
 
 export interface Candidate {
   path: string;
@@ -9,6 +11,7 @@ export interface Candidate {
   score: number;
   reasons: string[];
   content: string;
+  symbols: Array<Pick<SymbolInfo, "name" | "kind" | "startLine" | "endLine">>;
 }
 
 export interface ContextResult {
@@ -20,24 +23,13 @@ export interface ContextResult {
   selectedTokens: number;
   selected: Candidate[];
   skippedBinary: number;
+  indexStats: IndexStats;
 }
-
-const ALWAYS_IGNORE = new Set([
-  ".git", "node_modules", "dist", "build", "coverage", ".next", ".cache",
-  ".turbo", "vendor", "target", "__pycache__", ".venv", "venv"
-]);
-
-const BINARY_EXTENSIONS = new Set([
-  ".png", ".jpg", ".jpeg", ".gif", ".webp", ".ico", ".pdf", ".zip",
-  ".gz", ".tar", ".woff", ".woff2", ".ttf", ".mp3", ".mp4", ".mov",
-  ".sqlite", ".db", ".class", ".jar", ".exe", ".dll", ".so", ".dylib"
-]);
-
-const LOW_VALUE = /(^|\/)(package-lock\.json|pnpm-lock\.yaml|yarn\.lock|.*\.min\.(js|css)|.*\.map)$/i;
-const IMPORTANT = /(^|\/)(AGENTS\.md|CLAUDE\.md|README\.md|package\.json|pyproject\.toml|Cargo\.toml|go\.mod)$/i;
 const SECRET_PATTERNS = [
-  /(api[_-]?key|access[_-]?token|client[_-]?secret|password)\s*[:=]\s*(["']?)[^\s"']{8,}\2/gi,
-  /\b(sk-[A-Za-z0-9_-]{16,}|gh[pousr]_[A-Za-z0-9_]{20,})\b/g
+  /(api[_-]?key|access[_-]?token|client[_-]?secret|password|passwd|authorization|database_url)\s*[:=]\s*(["']?)[^\s,"'};]{8,}\2/gi,
+  /\bBearer\s+[A-Za-z0-9._~+\/-]{12,}={0,2}\b/gi,
+  /\b(sk-[A-Za-z0-9_-]{16,}|gh[pousr]_[A-Za-z0-9_]{20,})\b/g,
+  /-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z ]*PRIVATE KEY-----/g
 ];
 
 export function estimateTokens(text: string): number {
@@ -52,29 +44,8 @@ export function taskTerms(task: string): string[] {
 
 export function redactSecrets(text: string): string {
   return SECRET_PATTERNS.reduce((value, pattern) => value.replace(pattern, (match, key) =>
-    key && !String(key).startsWith("sk-") && !String(key).startsWith("gh") ? `${key}=[REDACTED]` : "[REDACTED]"
+    typeof key === "string" && key && !key.startsWith("sk-") && !key.startsWith("gh") ? `${key}=[REDACTED]` : "[REDACTED]"
   ), text);
-}
-
-function globPattern(pattern: string): RegExp {
-  const normalized = pattern.trim().replace(/^\.\//, "").replace(/\/$/, "/**");
-  const escaped = normalized.replace(/[.+^${}()|[\]\\]/g, "\\$&")
-    .replace(/\*\*/g, "\u0000").replace(/\*/g, "[^/]*").replace(/\?/g, "[^/]").replace(/\u0000/g, ".*");
-  return new RegExp(`(^|/)${escaped}$`);
-}
-
-async function loadIgnoreRules(root: string): Promise<RegExp[]> {
-  const rules: RegExp[] = [];
-  for (const file of [".gitignore", ".tokendietignore"]) {
-    try {
-      const content = await fs.readFile(path.join(root, file), "utf8");
-      for (const line of content.split(/\r?\n/)) {
-        const rule = line.trim();
-        if (rule && !rule.startsWith("#") && !rule.startsWith("!")) rules.push(globPattern(rule));
-      }
-    } catch { /* optional file */ }
-  }
-  return rules;
 }
 
 function relevantExcerpt(content: string, terms: string[], maxTokens: number): string {
@@ -92,92 +63,82 @@ function relevantExcerpt(content: string, terms: string[], maxTokens: number): s
   const output: string[] = [];
   let previous = -2;
   for (const index of ordered) {
-    if (index > previous + 1) output.push("// … omitted unrelated lines …");
+    const separator = index > previous + 1 && output.length ? "// … omitted unrelated lines …" : undefined;
     const next = `${String(index + 1).padStart(5)} | ${lines[index]}`;
-    if (estimateTokens([...output, next].join("\n")) > maxTokens) break;
+    const prefix = separator ? [...output, separator] : output;
+    if (estimateTokens([...prefix, next].join("\n")) > maxTokens) continue;
+    if (separator) output.push(separator);
     output.push(next);
     previous = index;
   }
   return output.join("\n");
 }
 
-async function walk(root: string, current: string, output: string[], ignores: RegExp[]): Promise<void> {
-  const entries = await fs.readdir(current, { withFileTypes: true });
-  for (const entry of entries) {
-    if (entry.name.startsWith(".") && entry.name !== ".github") continue;
-    if (ALWAYS_IGNORE.has(entry.name)) continue;
-    const absolute = path.join(current, entry.name);
-    const relative = path.relative(root, absolute).replaceAll(path.sep, "/");
-    if (ignores.some((rule) => rule.test(relative) || rule.test(`${relative}/`))) continue;
-    if (entry.isDirectory()) await walk(root, absolute, output, ignores);
-    else if (entry.isFile()) output.push(relative);
-  }
+function renderCandidate(file: Candidate): string {
+  return [
+    `## ${redactSecrets(file.path)}`,
+    `Relevance: ${redactSecrets(file.reasons.join(", ") || "compact project context")}`,
+    "", "```", file.content, "```", ""
+  ].join("\n");
 }
 
-export async function buildContext(rootInput: string, task: string, budget = 8000): Promise<ContextResult> {
+export async function buildContext(
+  rootInput: string, task: string, budget = 8000,
+  options: { cache?: boolean; forceIndex?: boolean } = {}
+): Promise<ContextResult> {
+  if (!Number.isFinite(budget) || budget < 100) throw new Error("budget must be a finite number of at least 100");
   const root = path.resolve(rootInput);
-  const paths: string[] = [];
-  const ignores = await loadIgnoreRules(root);
-  await walk(root, root, paths, ignores);
+  const index = await indexRepository(root, {
+    force: options.cache === false || options.forceIndex,
+    write: options.cache !== false
+  });
   const terms = taskTerms(task);
-  const candidates: Candidate[] = [];
-  let skippedBinary = 0;
-  let scannedTokens = 0;
-
-  for (const relative of paths) {
-    const extension = path.extname(relative).toLowerCase();
-    if (BINARY_EXTENSIONS.has(extension) || LOW_VALUE.test(relative)) {
-      skippedBinary++;
-      continue;
-    }
-    const absolute = path.join(root, relative);
-    const stat = await fs.stat(absolute);
-    if (stat.size > 512_000) continue;
-    let content: string;
-    try { content = await fs.readFile(absolute, "utf8"); } catch { skippedBinary++; continue; }
-    if (content.includes("\u0000")) { skippedBinary++; continue; }
-    const originalTokens = estimateTokens(content);
-    scannedTokens += originalTokens;
-    const haystack = `${relative}\n${content.slice(0, 100_000)}`.toLowerCase();
-    const reasons: string[] = [];
-    let score = 0;
-    for (const term of terms) {
-      const nameHits = relative.toLowerCase().split(term).length - 1;
-      const contentHits = Math.min(10, haystack.split(term).length - 1);
-      if (nameHits) { score += nameHits * 12; reasons.push(`path:${term}`); }
-      if (contentHits) { score += contentHits * 2; reasons.push(`content:${term}`); }
-    }
-    if (IMPORTANT.test(relative)) { score += 8; reasons.push("project guidance"); }
-    if (/test|spec/i.test(relative) && terms.some((term) => haystack.includes(term))) {
-      score += 4; reasons.push("related test");
-    }
-    score -= Math.min(8, originalTokens / 4000);
-    const excerpt = redactSecrets(relevantExcerpt(content, terms, Math.max(250, Math.min(2000, budget / 3))));
-    const tokens = estimateTokens(excerpt);
-    if (tokens < originalTokens) reasons.push(`excerpt:${originalTokens}→${tokens}`);
-    candidates.push({ path: relative, bytes: stat.size, tokens, originalTokens, score, reasons, content: excerpt });
-  }
-
-  candidates.sort((a, b) => b.score - a.score || a.tokens - b.tokens || a.path.localeCompare(b.path));
+  const ranked = index.files.map((file) => ({ file, ...scoreIndexedFile(file, terms) }));
+  ranked.sort((a, b) => b.score - a.score || a.file.tokens - b.file.tokens || a.file.path.localeCompare(b.file.path));
   const selected: Candidate[] = [];
-  let selectedTokens = 0;
-  for (const item of candidates) {
+  const baseResult: ContextResult = {
+    root, task, budget, scannedFiles: index.files.length,
+    scannedTokens: index.files.reduce((sum, file) => sum + file.tokens, 0),
+    selectedTokens: budget, selected,
+    skippedBinary: index.stats.skipped, indexStats: index.stats
+  };
+  let selectedTokens = estimateTokens(renderMarkdown(baseResult));
+  if (selectedTokens > budget) throw new Error("task description and context-pack header exceed the token budget");
+  for (const item of ranked) {
     if (item.score <= 0 && selected.length > 0) continue;
-    if (selectedTokens + item.tokens > budget) continue;
-    selected.push(item);
-    selectedTokens += item.tokens;
+    let content: string;
+    try { content = await fs.readFile(path.join(root, item.file.path), "utf8"); } catch { continue; }
+    const fileBudget = Math.max(160, Math.min(1600, budget / 4));
+    const symbolSelection = selectRelevantSymbols(content, item.file.path, terms, fileBudget);
+    const excerpt = redactSecrets(symbolSelection.content || relevantExcerpt(content, terms, fileBudget));
+    const tokens = estimateTokens(excerpt);
+    if (!excerpt.trim()) continue;
+    const reasons = [...item.reasons];
+    if (symbolSelection.symbols.length) reasons.push(`symbols:${symbolSelection.symbols.map((symbol) => symbol.name).slice(0, 4).join(",")}`);
+    if (tokens < item.file.tokens) reasons.push(`excerpt:${item.file.tokens}→${tokens}`);
+    const candidate: Candidate = {
+      path: item.file.path, bytes: item.file.bytes, tokens, originalTokens: item.file.tokens,
+      score: item.score, reasons, content: excerpt,
+      symbols: symbolSelection.symbols.map(({ name, kind, startLine, endLine }) => ({ name, kind, startLine, endLine }))
+    };
+    const projected = renderMarkdown({
+      root, task, budget, scannedFiles: index.files.length,
+      scannedTokens: index.files.reduce((sum, file) => sum + file.tokens, 0),
+      selectedTokens: budget, selected: [...selected, candidate],
+      skippedBinary: index.stats.skipped, indexStats: index.stats
+    });
+    const projectedTokens = estimateTokens(projected);
+    if (projectedTokens > budget) continue;
+    selected.push(candidate);
+    selectedTokens = projectedTokens;
   }
-  return { root, task, budget, scannedFiles: candidates.length, scannedTokens, selectedTokens, selected, skippedBinary };
+  return { ...baseResult, selectedTokens, selected };
 }
 
 export function renderMarkdown(result: ContextResult): string {
   const header = [
-    "# TokenDiet context pack", "", `Task: ${result.task}`,
+    "# TokenDiet context pack", "", `Task: ${redactSecrets(result.task)}`,
     `Budget: ${result.selectedTokens}/${result.budget} estimated tokens`, ""
   ];
-  const files = result.selected.flatMap((file) => [
-    `## ${file.path}`, `Relevance: ${file.reasons.join(", ") || "compact project context"}`, "",
-    "```", file.content, "```", ""
-  ]);
-  return [...header, ...files].join("\n");
+  return `${header.join("\n")}${result.selected.map(renderCandidate).join("\n")}`;
 }

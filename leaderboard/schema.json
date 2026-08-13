@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "TokenDiet benchmark results",
+  "type": "object",
+  "required": ["schemaVersion", "generatedAt", "engine", "tokenEstimator", "entries"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "generatedAt": { "type": "string", "format": "date-time" },
+    "engine": {
+      "type": "object",
+      "required": ["package", "version", "node"],
+      "properties": {
+        "package": { "const": "tokendiet-ai" },
+        "version": { "type": "string" },
+        "node": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "tokenEstimator": { "type": "string" },
+    "entries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["repository", "commit", "language", "task", "budget", "baselineTokens", "selectedTokens", "reductionPercent", "requiredFileRecall", "requiredAnchorRecall", "selectedFiles"],
+        "properties": {
+          "repository": { "type": "string", "pattern": "^[^/]+/[^/]+$" },
+          "commit": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+          "language": { "type": "string" },
+          "task": { "type": "string" },
+          "budget": { "type": "integer", "minimum": 100 },
+          "baselineTokens": { "type": "integer", "minimum": 1 },
+          "selectedTokens": { "type": "integer", "minimum": 0 },
+          "reductionPercent": { "type": "number", "minimum": 0, "maximum": 100 },
+          "requiredFileRecall": { "type": "number", "minimum": 0, "maximum": 1 },
+          "requiredAnchorRecall": { "type": "number", "minimum": 0, "maximum": 1 },
+          "selectedFiles": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    }
+  }
+}

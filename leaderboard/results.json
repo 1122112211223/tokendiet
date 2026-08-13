@@ -1,0 +1,87 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-08-13T10:40:08.395Z",
+  "engine": {
+    "package": "tokendiet-ai",
+    "version": "0.2.0",
+    "node": "v24.18.0"
+  },
+  "tokenEstimator": "tokendiet-model-independent-v1",
+  "entries": [
+    {
+      "repository": "pallets/click",
+      "commit": "9c4dfdaebe0e6b2aabc566eb81f6f10eb5cd6ea1",
+      "language": "Python",
+      "task": "option decorator confirmation prompt",
+      "budget": 1600,
+      "baselineTokens": 372543,
+      "selectedTokens": 1556,
+      "reductionPercent": 99.6,
+      "requiredFileRecall": 1,
+      "requiredAnchorRecall": 1,
+      "selectedFiles": [
+        "src/click/core.py",
+        "docs/option-decorators.md",
+        "src/click/decorators.py",
+        "tests/typing/typing_confirmation_option.py",
+        "tests/test_info_dict.py"
+      ]
+    },
+    {
+      "repository": "dtolnay/anyhow",
+      "commit": "bf3ed9149f4334c984c1ad252b534107b307078c",
+      "language": "Rust",
+      "task": "error context backtrace capture",
+      "budget": 1600,
+      "baselineTokens": 55699,
+      "selectedTokens": 1563,
+      "reductionPercent": 97.2,
+      "requiredFileRecall": 1,
+      "requiredAnchorRecall": 1,
+      "selectedFiles": [
+        "src/error.rs",
+        "src/context.rs",
+        "src/lib.rs",
+        "src/fmt.rs",
+        "tests/test_backtrace.rs"
+      ]
+    },
+    {
+      "repository": "tidwall/gjson",
+      "commit": "7d8b3821e9d2acf35e8a226b63fcf801078e9b96",
+      "language": "Go",
+      "task": "parse array path query",
+      "budget": 1600,
+      "baselineTokens": 45615,
+      "selectedTokens": 1324,
+      "reductionPercent": 97.1,
+      "requiredFileRecall": 1,
+      "requiredAnchorRecall": 1,
+      "selectedFiles": [
+        "gjson.go",
+        "README.md",
+        "gjson_test.go",
+        "go.mod"
+      ]
+    },
+    {
+      "repository": "sindresorhus/p-limit",
+      "commit": "df476048d023ff868cd45b35ee47f5fb0ca2b25a",
+      "language": "JavaScript",
+      "task": "change concurrency queue scheduling",
+      "budget": 1200,
+      "baselineTokens": 11038,
+      "selectedTokens": 1141,
+      "reductionPercent": 89.7,
+      "requiredFileRecall": 1,
+      "requiredAnchorRecall": 1,
+      "selectedFiles": [
+        "index.js",
+        "readme.md",
+        "test.js",
+        "index.d.ts",
+        "index.test-d.ts"
+      ]
+    }
+  ]
+}

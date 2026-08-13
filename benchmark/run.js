@@ -30,16 +30,20 @@ const reduction = 100 - result.selectedTokens / result.scannedTokens * 100;
 const required = ["src/payments/charge.ts", "src/payments/charge.test.ts"];
 const selected = new Set(result.selected.map((file) => file.path));
 const recall = required.filter((file) => selected.has(file)).length / required.length;
+const anchors = ["chargePayment", "duplicate charge"];
+const retained = result.selected.map((file) => file.content).join("\n");
+const anchorRecall = anchors.filter((anchor) => retained.includes(anchor)).length / anchors.length;
 
 console.log(JSON.stringify({
   fixtureFiles: result.scannedFiles,
   baselineTokens: result.scannedTokens,
   selectedTokens: result.selectedTokens,
   reductionPercent: Number(reduction.toFixed(1)),
-  requiredFileRecall: recall
+  requiredFileRecall: recall,
+  requiredAnchorRecall: anchorRecall
 }, null, 2));
 
-if (reduction < 90 || recall < 1) {
-  console.error("Benchmark regression: expected >90% reduction and 100% required-file recall.");
+if (reduction < 90 || recall < 1 || anchorRecall < 1) {
+  console.error("Benchmark regression: expected >90% reduction and 100% required-file plus source-anchor recall.");
   process.exitCode = 1;
 }
