@@ -36,10 +36,10 @@ npx --yes --package tokendiet-ai tokendiet scan . --task "fix duplicate payment 
 Install Codex and Claude Code hooks plus MCP configuration in one command:
 
 ```bash
-npx --yes tokendiet-ai@0.2.0 integrate .
+npx --yes tokendiet-ai@0.2.1 integrate .
 ```
 
-That portable setup pins the integration runner to version `0.2.0`. For lower startup latency, install it in the project first:
+That portable setup pins the integration runner to version `0.2.1`. For lower startup latency, install it in the project first:
 
 ```bash
 npm install --save-dev tokendiet-ai && npx tokendiet integrate .

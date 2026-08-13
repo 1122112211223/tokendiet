@@ -8,6 +8,7 @@ import { fileURLToPath } from "node:url";
 const repository = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const mcp = path.join(repository, "dist", "mcp.js");
 const hook = path.join(repository, "dist", "hook.js");
+const packageVersion = JSON.parse(await fs.readFile(path.join(repository, "package.json"), "utf8")).version;
 const fixture = await fs.mkdtemp(path.join(os.tmpdir(), "tokendiet-integration-"));
 
 function run(file, input, extraEnv = {}) {
@@ -85,6 +86,7 @@ try {
   const responses = ndjsonOutput.trim().split(/\r?\n/).map((line) => JSON.parse(line));
   const byId = new Map(responses.map((message) => [message.id, message]));
   assert.equal(byId.get(1).result.protocolVersion, "2024-11-05");
+  assert.equal(byId.get(1).result.serverInfo.version, packageVersion);
   assert.deepEqual(byId.get(2).result.tools.map((tool) => tool.name), [
     "context_scan", "context_pack", "index_stats", "read_trace"
   ]);

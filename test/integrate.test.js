@@ -5,6 +5,9 @@ import path from "node:path";
 import test from "node:test";
 import { installIntegrations } from "../dist/integrate.js";
 
+const packageVersion = JSON.parse(await fs.readFile(new URL("../package.json", import.meta.url), "utf8")).version;
+const portablePackage = new RegExp(`tokendiet-ai@${packageVersion.replaceAll(".", "\\.")}`);
+
 async function temporaryProject(prefix = "tokendiet-integrate-") {
   return fs.mkdtemp(path.join(os.tmpdir(), prefix));
 }
@@ -28,7 +31,7 @@ test("installs portable integrations idempotently without erasing existing confi
   assert.match(toml, /model = "gpt-5"/);
   assert.match(toml, /\[\[custom\.rules\]\]/);
   assert.equal(toml.match(/\[mcp_servers\.tokendiet\]/g)?.length, 1);
-  assert.match(toml, /tokendiet-ai@0\.2\.0/);
+  assert.match(toml, portablePackage);
 
   const claude = JSON.parse(await fs.readFile(path.join(root, ".claude", "settings.json"), "utf8"));
   assert.deepEqual(claude.permissions.allow, ["Read"]);
@@ -37,7 +40,7 @@ test("installs portable integrations idempotently without erasing existing confi
   assert.equal("args" in claude.hooks.UserPromptSubmit[0].hooks[0], false);
   const mcp = JSON.parse(await fs.readFile(path.join(root, ".mcp.json"), "utf8"));
   assert.equal(mcp.mcpServers.existing.command, "existing");
-  assert.match(mcp.mcpServers.tokendiet.args.join(" "), /tokendiet-ai@0\.2\.0/);
+  assert.match(mcp.mcpServers.tokendiet.args.join(" "), portablePackage);
   assert.doesNotMatch(toml, /\bcwd\s*=/);
   assert.doesNotMatch(toml, new RegExp(root.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
 });

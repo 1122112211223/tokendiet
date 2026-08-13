@@ -3,7 +3,7 @@
     "tokendiet": {
       "type": "stdio",
       "command": "npx",
-      "args": ["--yes", "--package", "tokendiet-ai@0.2.0", "tokendiet-mcp"]
+      "args": ["--yes", "--package", "tokendiet-ai@0.2.1", "tokendiet-mcp"]
     }
   }
 }

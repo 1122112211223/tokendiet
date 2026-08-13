@@ -5,7 +5,7 @@ TokenDiet can inject a small task-specific context before an agent starts readin
 The integrations are local and have zero runtime dependencies. They require Node.js 20 or newer. Install both agents in a project with one command:
 
 ```bash
-npx --yes tokendiet-ai@0.2.0 integrate .
+npx --yes tokendiet-ai@0.2.1 integrate .
 ```
 
 For faster hooks with no `npx` registry lookup, keep the package as a project dependency:
@@ -44,7 +44,7 @@ The checked-in portable MCP entry is equivalent to:
 ```toml
 [mcp_servers.tokendiet]
 command = "npx"
-args = ["--yes", "--package", "tokendiet-ai@0.2.0", "tokendiet-mcp"]
+args = ["--yes", "--package", "tokendiet-ai@0.2.1", "tokendiet-mcp"]
 startup_timeout_sec = 20
 tool_timeout_sec = 90
 enabled = true

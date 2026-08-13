@@ -2,6 +2,11 @@
 
 All notable changes will be documented here.
 
+## 0.2.1 - 2026-08-13
+
+- Fixed first-run state initialization when hooks, MCP requests, or CLI commands start concurrently.
+- Preserved state-directory symlink validation after a concurrent creator wins the directory race.
+
 ## 0.2.0 - 2026-08-13
 
 - Added syntax-aware TypeScript, JavaScript, Python, Go, and Rust symbol excerpts.

@@ -51,7 +51,15 @@ async function safeStateFile(root: string, fileName: string, create: boolean): P
   } catch (error) {
     if ((error as { code?: string }).code !== "ENOENT") throw error;
     if (!create) return path.join(stateDirectory, fileName);
-    await fs.mkdir(stateDirectory, { mode: 0o700 });
+    try {
+      await fs.mkdir(stateDirectory, { mode: 0o700 });
+    } catch (mkdirError) {
+      // Hooks and CLI commands can start together. Another trusted process may
+      // create the state directory after our lstat but before mkdir.
+      if ((mkdirError as { code?: string }).code !== "EEXIST") throw mkdirError;
+    }
+    const stat = await fs.lstat(stateDirectory);
+    if (stat.isSymbolicLink() || !stat.isDirectory()) throw new Error(".tokendiet must be a real directory inside the project");
   }
   const output = path.join(stateDirectory, fileName);
   try {

@@ -47,7 +47,15 @@ async function safeTraceFile(root: string, create: boolean): Promise<string> {
   } catch (error) {
     if ((error as { code?: string }).code !== "ENOENT") throw error;
     if (!create) return path.join(stateDirectory, TRACE_FILE);
-    await fs.mkdir(stateDirectory, { mode: 0o700 });
+    try {
+      await fs.mkdir(stateDirectory, { mode: 0o700 });
+    } catch (mkdirError) {
+      // A prompt hook, MCP request, and CLI command may initialize the project
+      // concurrently. EEXIST is safe only after revalidating the resulting path.
+      if ((mkdirError as { code?: string }).code !== "EEXIST") throw mkdirError;
+    }
+    const stat = await fs.lstat(stateDirectory);
+    if (stat.isSymbolicLink() || !stat.isDirectory()) throw new Error(".tokendiet must be a real directory inside the project");
   }
   const output = path.join(stateDirectory, TRACE_FILE);
   try {
