@@ -1,0 +1,37 @@
+{
+  "name": "tokendiet",
+  "version": "0.1.0",
+  "description": "Make coding agents read less and understand more.",
+  "homepage": "https://github.com/1122112211223/tokendiet#readme",
+  "bugs": {
+    "url": "https://github.com/1122112211223/tokendiet/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/1122112211223/tokendiet.git"
+  },
+  "type": "module",
+  "bin": {
+    "tokendiet": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "prepack": "npm run build",
+    "test": "npm run build && node --test test/*.test.js",
+    "benchmark": "npm run build && node benchmark/run.js",
+    "check": "npm run test && npm run benchmark && node dist/cli.js scan . --task 'reduce token usage' --budget 1200"
+  },
+  "keywords": ["codex", "claude-code", "tokens", "context", "ai-agents", "cli"],
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2"
+  }
+}
