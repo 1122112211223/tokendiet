@@ -2,6 +2,18 @@
 
 All notable changes will be documented here.
 
+## 0.2.0 - 2026-08-13
+
+- Added syntax-aware TypeScript, JavaScript, Python, Go, and Rust symbol excerpts.
+- Added a persistent incremental repository index with safe term metadata.
+- Added duplicate file-read tracing and waste estimates.
+- Added native project hooks for Codex and Claude Code.
+- Added a zero-dependency local MCP server with four context tools.
+- Added `integrate`, `index`, `stats`, `trace`, `trace-record`, and `doctor` commands.
+- Added a VS Code extension and packaged VSIX artifact.
+- Added reproducible real-repository benchmarks and a public GitHub Pages leaderboard.
+- Changed the npm package name to `tokendiet-ai` because `tokendiet` is owned by another publisher. The CLI remains `tokendiet`.
+
 ## 0.1.0 — 2026-08-13
 
 - Initial `scan`, `pack`, and `init` commands.

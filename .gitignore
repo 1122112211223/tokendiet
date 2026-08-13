@@ -2,3 +2,4 @@ node_modules/
 dist/
 tokendiet-context.md
 *.tgz
+.tokendiet/

@@ -1,6 +1,6 @@
 {
-  "name": "tokendiet",
-  "version": "0.1.0",
+  "name": "tokendiet-ai",
+  "version": "0.2.0",
   "description": "Make coding agents read less and understand more.",
   "homepage": "https://github.com/1122112211223/tokendiet#readme",
   "bugs": {
@@ -10,24 +10,46 @@
     "type": "git",
     "url": "git+https://github.com/1122112211223/tokendiet.git"
   },
+  "workspaces": ["packages/vscode"],
   "type": "module",
   "bin": {
-    "tokendiet": "dist/cli.js"
+    "tokendiet-ai": "dist/cli.js",
+    "tokendiet": "dist/cli.js",
+    "tokendiet-mcp": "dist/mcp.js",
+    "tokendiet-hook": "dist/hook.js"
+  },
+  "exports": {
+    ".": "./dist/core.js",
+    "./indexer": "./dist/indexer.js",
+    "./integrate": "./dist/integrate.js",
+    "./symbols": "./dist/symbols.js",
+    "./tracker": "./dist/tracker.js"
   },
   "files": [
     "dist",
+    "integrations",
+    ".codex",
+    ".claude",
+    ".mcp.json",
     "README.md",
     "LICENSE"
   ],
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "prepack": "npm run build",
-    "test": "npm run build && node --test test/*.test.js",
+    "prepublishOnly": "npm run check",
+    "test": "npm run build && node --test test/*.test.js && node integrations/smoke-test.mjs",
     "benchmark": "npm run build && node benchmark/run.js",
-    "check": "npm run test && npm run benchmark && node dist/cli.js scan . --task 'reduce token usage' --budget 1200"
+    "benchmark:real": "npm run build && node benchmark/real.js",
+    "benchmark:real:check": "npm run build && node benchmark/real.js --check",
+    "leaderboard:validate": "node leaderboard/validate.js",
+    "site:build": "npm run build --prefix site",
+    "vscode:check": "npm run check --prefix packages/vscode",
+    "check": "npm run test && npm run benchmark && npm run leaderboard:validate && npm run vscode:check && node dist/cli.js scan . --task 'reduce token usage' --budget 1200"
   },
-  "keywords": ["codex", "claude-code", "tokens", "context", "ai-agents", "cli"],
+  "keywords": ["codex", "claude-code", "tokens", "context", "ai-agents", "cli", "mcp", "vscode"],
   "license": "MIT",
+  "publishConfig": { "access": "public" },
   "engines": {
     "node": ">=20"
   },

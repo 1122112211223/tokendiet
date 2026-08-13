@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Reproducible TokenDiet context reduction benchmarks on real open-source repositories.">
+    <title>TokenDiet Open Source Benchmarks</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%231f883d'/%3E%3Cpath d='M13 17h38v9H37v25H27V26H13z' fill='white'/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="./theme.css">
+    <script type="module" src="./app.js"></script>
+  </head>
+  <body>
+    <header class="td-nav">
+      <a class="td-brand" href="https://github.com/1122112211223/tokendiet">TokenDiet</a>
+      <nav aria-label="Primary navigation">
+        <a href="#leaderboard">Benchmarks</a>
+        <a href="https://github.com/1122112211223/tokendiet/blob/main/leaderboard/README.md">Method</a>
+        <a class="btn btn-primary" href="https://github.com/1122112211223/tokendiet">View GitHub</a>
+      </nav>
+    </header>
+    <main>
+      <section class="td-hero" aria-labelledby="page-title">
+        <div>
+          <p class="td-kicker">Reproducible context engineering</p>
+          <h1 id="page-title">Less context.<br>Critical anchors found.</h1>
+          <p>Public repositories, pinned commits, explicit tasks, and required file plus source-anchor recall. Every number can be reproduced locally.</p>
+          <a class="btn btn-primary btn-large" href="https://www.npmjs.com/package/tokendiet-ai">Install TokenDiet</a>
+        </div>
+        <figure class="td-visual" aria-label="TokenDiet benchmark method">
+          <div class="td-trace">
+            <p><span>01</span> clone repository@commit</p>
+            <p><span>02</span> rank paths + terms</p>
+            <p><span>03</span> pack within budget</p>
+            <p><span>04</span> verify files + anchors</p>
+            <strong>both recalls must equal 100%</strong>
+          </div>
+          <figcaption>Benchmarks run against pinned source, not synthetic token strings.</figcaption>
+        </figure>
+      </section>
+      <section class="td-summary" aria-label="Benchmark summary">
+        <div><strong id="repo-count">-</strong><span>public repositories</span></div>
+        <div><strong id="average-reduction">-</strong><span>average reduction</span></div>
+        <div><strong id="recall">-</strong><span>required source-anchor recall</span></div>
+      </section>
+      <section class="td-board" id="leaderboard" aria-labelledby="board-title">
+        <h2 id="board-title">Open-source leaderboard</h2>
+        <p class="td-intro">Required files and named source anchors must both survive. Reduction breaks ties. This measures deterministic retrieval, not task success.</p>
+        <div id="status" class="td-status" role="status">Loading benchmark data</div>
+        <div class="td-table-wrap" tabindex="0">
+          <table class="table" aria-describedby="board-title">
+            <caption class="sr-only">TokenDiet file and source-anchor retrieval results on pinned open-source repositories</caption>
+            <thead><tr><th scope="col">Repository</th><th scope="col">Language</th><th scope="col">Context</th><th scope="col">Reduction</th><th scope="col">File recall</th><th scope="col">Anchor recall</th></tr></thead>
+            <tbody id="results"></tbody>
+          </table>
+        </div>
+      </section>
+      <section class="td-method">
+        <div><h2>Trust the inputs</h2><p>Each benchmark pins a commit SHA, budget, maintenance task, required files, and source anchors that must remain in the pack. It does not claim an agent completed the task.</p></div>
+        <pre><code>npm run benchmark:real
+# clones pinned commits
+# rebuilds every result
+# fails when recall drops</code></pre>
+      </section>
+    </main>
+    <footer><span>MIT licensed</span><a href="https://github.com/1122112211223/tokendiet/issues">Report an issue</a></footer>
+  </body>
+</html>
